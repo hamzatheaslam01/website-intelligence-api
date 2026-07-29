@@ -1,19 +1,17 @@
-from bs4 import BeautifulSoup
+from extractors.text import extract_text
+from extractors.metadata import extract_metadata
 
 
 def parse_html(html: str, base_url: str = ""):
 
-    soup = BeautifulSoup(html, "lxml")
+    metadata = extract_metadata(html)
 
-    for tag in soup(["script", "style", "noscript"]):
-        tag.decompose()
-
-    text = soup.get_text(separator=" ", strip=True)
+    text = extract_text(html)
 
     return {
         "success": True,
         "page": {
-            "title": soup.title.string if soup.title else "",
+            **metadata,
             "text": text
         }
     }
