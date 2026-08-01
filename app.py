@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from parser import parse_html
 
@@ -20,4 +20,12 @@ def root():
 
 @app.post("/parse")
 def parse(request: ParseRequest):
+
+    # Prevent parser from crashing on empty HTML
+    if not request.html or not request.html.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="No HTML content provided."
+        )
+
     return parse_html(request.html, request.base_url)
